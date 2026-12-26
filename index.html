@@ -1,10 +1,990 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Study Tracker</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-subtle': '#FAFAFA',
+        'on-surface-subtle': '#525252',
+        'on-surface-muted': '#737373',
+        'border': '#EAEAEA',
+        'border-strong': '#D4D4D4',
+        'primary': '#111111',
+        'on-primary': '#FFFFFF',
+        'target-line': '#9CA3AF',
+        'achieved': '#15803D',
+        'on-achieved': '#FFFFFF',
+        'missed': '#DC2626',
+        'on-missed': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'chart-transition': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'chart-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'chart-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .chart-fade {
+      transition: opacity 250ms cubic-bezier(0.2, 0, 0, 1);
+    }
+  </style>
 </head>
-<body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
-</html>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="max-w-6xl mx-auto px-gutter-lg sm:px-page-margin py-gutter-lg sm:py-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- 1. Dashboard Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md border-b border-border pb-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-md">
+            <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Study Tracker</h1>
+            <span id="today-badge" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted border border-border rounded px-gutter-sm py-gutter-xs tabular-nums">Today · Dec 26, 2026</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-subtle" data-design-text-token="body-sm">
+            Daily study consistency, target tracking, and monthly progress.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-gutter-sm">
+          <!-- Month Navigation -->
+          <div class="inline-flex items-center border border-border rounded bg-surface">
+            <button id="prev-month-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Previous month" class="inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change border-r border-border rounded-l">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <span id="current-month-label" data-design-text-token="label-md" class="font-label text-label-md text-on-surface px-gutter-md min-w-32 text-center tabular-nums">December 2026</span>
+            <button id="next-month-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Next month" class="inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change border-l border-border rounded-r">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <!-- Add Study Entry Button -->
+          <button id="header-add-entry-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary px-gutter-md py-gutter-sm rounded border border-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-opacity duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Add Study Entry</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex flex-col gap-gutter-lg">
+        <!-- 2. Statistics Section (4 compact cards) -->
+        <section aria-label="Monthly statistics" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-xs h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Total Study Hours</h2>
+            </header>
+            <p id="stat-total-hours" class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">0.0h</p>
+            <p id="stat-total-sub" class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0 logged days</p>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-xs h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Daily Average</h2>
+            </header>
+            <p id="stat-daily-avg" class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">0.0h</p>
+            <p id="stat-avg-sub" class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Target avg 0.0h</p>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-xs h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Targets Achieved</h2>
+            </header>
+            <p id="stat-targets-achieved" class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">0 / 0</p>
+            <p id="stat-targets-sub" class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0% completion</p>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-xs h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Best Study Day</h2>
+            </header>
+            <p id="stat-best-day" class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">0.0h</p>
+            <p id="stat-best-sub" class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">—</p>
+          </article>
+        </section>
+
+        <!-- 3. Main Study Graph -->
+        <section aria-label="Study hours time-series chart" class="bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+            <div class="flex items-baseline gap-gutter-sm">
+              <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Daily Study Trend</h2>
+              <span id="chart-hover-readout" class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">
+                Hover chart to inspect daily hours
+              </span>
+            </div>
+
+            <!-- Minimal Legend -->
+            <div class="flex flex-wrap items-center gap-gutter-lg">
+              <div class="flex items-center gap-gutter-sm">
+                <svg width="20" height="4" viewBox="0 0 20 4" aria-hidden="true">
+                  <line x1="0" y1="2" x2="20" y2="2" stroke="#9CA3AF" stroke-width="1.75" stroke-linecap="round"></line>
+                </svg>
+                <span class="font-label text-label-sm text-on-surface-subtle" data-design-text-token="label-sm">Target</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <svg width="20" height="4" viewBox="0 0 20 4" aria-hidden="true">
+                  <line x1="0" y1="2" x2="10" y2="2" stroke="#15803D" stroke-width="2" stroke-linecap="round"></line>
+                  <line x1="10" y1="2" x2="20" y2="2" stroke="#DC2626" stroke-width="2" stroke-linecap="round"></line>
+                </svg>
+                <span class="font-label text-label-sm text-on-surface-subtle" data-design-text-token="label-sm">Achieved (Met / Missed)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pure White SVG Chart Container -->
+          <div id="chart-wrapper" class="relative w-full bg-surface chart-fade">
+            <svg id="study-chart-svg" class="w-full h-64 sm:h-72 block select-none" viewBox="0 0 1000 280" role="img" aria-label="Smooth time-series line chart of achieved study hours versus daily target"></svg>
+            <!-- Empty state fallback when a month has 0 entries -->
+            <div id="chart-empty-state" hidden class="absolute inset-0 flex items-center justify-center bg-surface">
+              <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                No study entries logged for this month yet. Add an entry below to plot your progress.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Bottom Grid: Daily Study Entry + Monthly Calendar -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Daily Study Entry Form -->
+          <article id="entry-panel" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-4 bg-surface border border-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm border-b border-border pb-gutter-md">
+                <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Daily Study Entry</h2>
+                <span id="entry-mode-badge" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">New entry</span>
+              </header>
+
+              <form id="study-entry-form" class="flex flex-col gap-gutter-md" novalidate>
+                <label data-component-id="input-field-date" data-component-type="input-field" data-component-variant="date" class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Date</span>
+                  <input id="entry-date" type="date" required class="w-full bg-surface text-on-surface font-body text-body-md tabular-nums px-gutter-md py-gutter-sm rounded border border-border focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change ease-state-change">
+                </label>
+
+                <div class="grid grid-cols-2 gap-gutter-md">
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Achieved (hrs)</span>
+                    <input id="entry-achieved" type="number" step="0.25" min="0" max="24" placeholder="5.5" required class="w-full bg-surface text-on-surface font-body text-body-md tabular-nums px-gutter-md py-gutter-sm rounded border border-border placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change ease-state-change">
+                  </label>
+
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Target (hrs)</span>
+                    <input id="entry-target" type="number" step="0.25" min="0.5" max="24" placeholder="5.0" required class="w-full bg-surface text-on-surface font-body text-body-md tabular-nums px-gutter-md py-gutter-sm rounded border border-border placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change ease-state-change">
+                  </label>
+                </div>
+
+                <p id="entry-status-msg" class="font-body text-body-sm text-on-surface-muted min-h-5" data-design-text-token="body-sm">
+                  Duplicate dates update the existing record automatically.
+                </p>
+
+                <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+                  <button id="entry-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="flex-1 inline-flex items-center justify-center bg-primary text-on-primary px-gutter-md py-gutter-sm rounded border border-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-opacity duration-state-change ease-state-change">
+                    <span id="entry-submit-label" class="font-label text-label-md" data-design-text-token="label-md">Save Entry</span>
+                  </button>
+                  <button id="entry-delete-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" hidden class="inline-flex items-center justify-center bg-surface text-missed px-gutter-md py-gutter-sm rounded border border-border hover:bg-surface-subtle hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+                    <span class="font-label text-label-md" data-design-text-token="label-md">Delete</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <footer class="border-t border-border pt-gutter-md flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Click any calendar day to edit</span>
+              <span id="entry-target-preview" class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">—</span>
+            </footer>
+          </article>
+
+          <!-- Monthly Calendar -->
+          <article data-component-id="card-calendar" data-component-type="card" data-component-variant="action" class="lg:col-span-8 bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm border-b border-border pb-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Monthly Calendar</h2>
+                <div class="hidden sm:flex items-center gap-gutter-md">
+                  <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-achieved" aria-hidden="true"></span>
+                    Met
+                  </span>
+                  <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-missed" aria-hidden="true"></span>
+                    Missed
+                  </span>
+                </div>
+              </div>
+              <span id="calendar-summary" class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">December 2026</span>
+            </header>
+
+            <!-- Unified Hairline Calendar Container -->
+            <div class="border border-border rounded-md overflow-hidden bg-border flex flex-col gap-px">
+              <!-- Weekday Headers -->
+              <div class="grid grid-cols-7 gap-px bg-border text-center">
+                <span class="bg-surface-subtle font-label text-label-sm text-on-surface-muted py-gutter-sm" data-design-text-token="label-sm">Sun</span>
+                <span class="bg-surface-subtle font-label text-label-sm text-on-surface-muted py-gutter-sm" data-design-text-token="label-sm">Mon</span>
+                <span class="bg-surface-subtle font-label text-label-sm text-on-surface-muted py-gutter-sm" data-design-text-token="label-sm">Tue</span>
+                <span class="bg-surface-subtle font-label text-label-sm text-on-surface-muted py-gutter-sm" data-design-text-token="label-sm">Wed</span>
+                <span class="bg-surface-subtle font-label text-label-sm text-on-surface-muted py-gutter-sm" data-design-text-token="label-sm">Thu</span>
+                <span class="bg-surface-subtle font-label text-label-sm text-on-surface-muted py-gutter-sm" data-design-text-token="label-sm">Fri</span>
+                <span class="bg-surface-subtle font-label text-label-sm text-on-surface-muted py-gutter-sm" data-design-text-token="label-sm">Sat</span>
+              </div>
+
+              <!-- Calendar Grid -->
+              <div id="calendar-grid" class="grid grid-cols-7 gap-px bg-border"></div>
+            </div>
+          </article>
+        </section>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'study_tracker_entries_v1';
+      const TODAY_STR = '2026-12-26';
+
+      // Seed realistic multi-month study data (Oct, Nov, Dec 2026)
+      const DEFAULT_ENTRIES = {
+        // October 2026
+        '2026-10-02': { achieved: 4.5, target: 4.0 },
+        '2026-10-04': { achieved: 3.5, target: 4.0 },
+        '2026-10-06': { achieved: 5.0, target: 4.5 },
+        '2026-10-09': { achieved: 4.0, target: 4.5 },
+        '2026-10-12': { achieved: 6.0, target: 4.5 },
+        '2026-10-15': { achieved: 5.5, target: 5.0 },
+        '2026-10-18': { achieved: 4.25, target: 5.0 },
+        '2026-10-21': { achieved: 5.75, target: 5.0 },
+        '2026-10-24': { achieved: 6.5, target: 5.0 },
+        '2026-10-28': { achieved: 4.75, target: 5.0 },
+        '2026-10-30': { achieved: 5.25, target: 5.0 },
+        // November 2026
+        '2026-11-01': { achieved: 5.0, target: 5.0 },
+        '2026-11-03': { achieved: 4.25, target: 5.0 },
+        '2026-11-05': { achieved: 5.75, target: 5.0 },
+        '2026-11-07': { achieved: 6.25, target: 5.0 },
+        '2026-11-10': { achieved: 4.5, target: 5.0 },
+        '2026-11-12': { achieved: 5.5, target: 5.0 },
+        '2026-11-14': { achieved: 7.0, target: 5.5 },
+        '2026-11-17': { achieved: 5.0, target: 5.5 },
+        '2026-11-19': { achieved: 6.0, target: 5.5 },
+        '2026-11-22': { achieved: 6.75, target: 5.5 },
+        '2026-11-25': { achieved: 4.75, target: 5.5 },
+        '2026-11-27': { achieved: 6.25, target: 5.5 },
+        '2026-11-29': { achieved: 5.75, target: 5.5 },
+        // December 2026
+        '2026-12-01': { achieved: 5.5, target: 5.0 },
+        '2026-12-02': { achieved: 6.0, target: 5.0 },
+        '2026-12-03': { achieved: 4.25, target: 5.0 },
+        '2026-12-05': { achieved: 5.75, target: 5.0 },
+        '2026-12-06': { achieved: 6.5, target: 5.0 },
+        '2026-12-08': { achieved: 4.5, target: 5.0 },
+        '2026-12-09': { achieved: 5.25, target: 5.0 },
+        '2026-12-10': { achieved: 6.25, target: 5.5 },
+        '2026-12-12': { achieved: 4.75, target: 5.5 },
+        '2026-12-13': { achieved: 6.0, target: 5.5 },
+        '2026-12-15': { achieved: 7.25, target: 5.5 },
+        '2026-12-16': { achieved: 6.5, target: 5.5 },
+        '2026-12-18': { achieved: 8.5, target: 6.0 },
+        '2026-12-19': { achieved: 5.25, target: 6.0 },
+        '2026-12-20': { achieved: 4.5, target: 6.0 },
+        '2026-12-22': { achieved: 6.75, target: 6.0 },
+        '2026-12-23': { achieved: 7.0, target: 6.0 },
+        '2026-12-24': { achieved: 5.5, target: 6.0 },
+        '2026-12-25': { achieved: 6.25, target: 6.0 },
+        '2026-12-26': { achieved: 6.5, target: 6.0 }
+      };
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
+      }
+
+      function saveEntries(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      let entries = loadEntries();
+      let currentYear = 2026;
+      let currentMonth = 11; // 0-indexed: 11 = December
+      let selectedDate = TODAY_STR;
+
+      const MONTH_NAMES = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      // DOM elements
+      const monthLabelEl = document.getElementById('current-month-label');
+      const prevMonthBtn = document.getElementById('prev-month-btn');
+      const nextMonthBtn = document.getElementById('next-month-btn');
+      const headerAddBtn = document.getElementById('header-add-entry-btn');
+
+      const statTotalEl = document.getElementById('stat-total-hours');
+      const statTotalSubEl = document.getElementById('stat-total-sub');
+      const statAvgEl = document.getElementById('stat-daily-avg');
+      const statAvgSubEl = document.getElementById('stat-avg-sub');
+      const statTargetsEl = document.getElementById('stat-targets-achieved');
+      const statTargetsSubEl = document.getElementById('stat-targets-sub');
+      const statBestEl = document.getElementById('stat-best-day');
+      const statBestSubEl = document.getElementById('stat-best-sub');
+
+      const chartWrapper = document.getElementById('chart-wrapper');
+      const chartSvg = document.getElementById('study-chart-svg');
+      const chartEmptyState = document.getElementById('chart-empty-state');
+      const chartHoverReadout = document.getElementById('chart-hover-readout');
+
+      const entryForm = document.getElementById('study-entry-form');
+      const entryDateInput = document.getElementById('entry-date');
+      const entryAchievedInput = document.getElementById('entry-achieved');
+      const entryTargetInput = document.getElementById('entry-target');
+      const entryModeBadge = document.getElementById('entry-mode-badge');
+      const entrySubmitLabel = document.getElementById('entry-submit-label');
+      const entryDeleteBtn = document.getElementById('entry-delete-btn');
+      const entryStatusMsg = document.getElementById('entry-status-msg');
+      const entryTargetPreview = document.getElementById('entry-target-preview');
+
+      const calendarGrid = document.getElementById('calendar-grid');
+      const calendarSummary = document.getElementById('calendar-summary');
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function formatDateKey(y, m, d) {
+        return y + '-' + pad2(m + 1) + '-' + pad2(d);
+      }
+
+      function formatShortDate(dateStr) {
+        const parts = dateStr.split('-');
+        const mIdx = parseInt(parts[1], 10) - 1;
+        const dNum = parseInt(parts[2], 10);
+        return SHORT_MONTHS[mIdx] + ' ' + dNum;
+      }
+
+      function getMonthEntries(year, month) {
+        const prefix = year + '-' + pad2(month + 1) + '-';
+        const list = [];
+        Object.keys(entries).sort().forEach(function (key) {
+          if (key.indexOf(prefix) === 0) {
+            list.push({
+              date: key,
+              day: parseInt(key.slice(8, 10), 10),
+              achieved: Number(entries[key].achieved),
+              target: Number(entries[key].target)
+            });
+          }
+        });
+        return list;
+      }
+
+      function updateStats(monthList) {
+        if (monthList.length === 0) {
+          statTotalEl.textContent = '0.0h';
+          statTotalSubEl.textContent = '0 logged days';
+          statAvgEl.textContent = '0.0h';
+          statAvgSubEl.textContent = 'No target data';
+          statTargetsEl.textContent = '0 / 0';
+          statTargetsSubEl.textContent = '0% completion';
+          statBestEl.textContent = '0.0h';
+          statBestSubEl.textContent = '—';
+          return;
+        }
+
+        let total = 0;
+        let totalTarget = 0;
+        let achievedCount = 0;
+        let best = monthList[0];
+
+        monthList.forEach(function (item) {
+          total += item.achieved;
+          totalTarget += item.target;
+          if (item.achieved >= item.target) achievedCount += 1;
+          if (item.achieved > best.achieved) best = item;
+        });
+
+        const avg = total / monthList.length;
+        const avgTarget = totalTarget / monthList.length;
+        const pct = Math.round((achievedCount / monthList.length) * 100);
+
+        statTotalEl.textContent = total.toFixed(1) + 'h';
+        statTotalSubEl.textContent = monthList.length + (monthList.length === 1 ? ' logged day' : ' logged days');
+        statAvgEl.textContent = avg.toFixed(1) + 'h';
+        statAvgSubEl.textContent = 'Avg target ' + avgTarget.toFixed(1) + 'h';
+        statTargetsEl.textContent = achievedCount + ' / ' + monthList.length;
+        statTargetsSubEl.textContent = pct + '% completion';
+        statBestEl.textContent = best.achieved.toFixed(1) + 'h';
+        statBestSubEl.textContent = formatShortDate(best.date) + ', ' + currentYear;
+      }
+
+      // Smooth Catmull-Rom spline to SVG cubic Bezier path
+      function buildSmoothPath(points) {
+        if (points.length === 0) return '';
+        if (points.length === 1) {
+          return 'M ' + points[0].x.toFixed(2) + ' ' + points[0].y.toFixed(2);
+        }
+        let d = 'M ' + points[0].x.toFixed(2) + ' ' + points[0].y.toFixed(2);
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i === 0 ? 0 : i - 1];
+          const p1 = points[i];
+          const p2 = points[i + 1];
+          const p3 = points[i + 2 < points.length ? i + 2 : points.length - 1];
+
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+          d += ' C ' + cp1x.toFixed(2) + ' ' + cp1y.toFixed(2) + ', ' +
+               cp2x.toFixed(2) + ' ' + cp2y.toFixed(2) + ', ' +
+               p2.x.toFixed(2) + ' ' + p2.y.toFixed(2);
+        }
+        return d;
+      }
+
+      // Build reverse smooth path for clipPath boundary along the target curve
+      function buildSmoothPathReverse(points) {
+        if (points.length === 0) return '';
+        const rev = points.slice().reverse();
+        let d = '';
+        for (let i = 0; i < rev.length - 1; i++) {
+          const p0 = rev[i === 0 ? 0 : i - 1];
+          const p1 = rev[i];
+          const p2 = rev[i + 1];
+          const p3 = rev[i + 2 < rev.length ? i + 2 : rev.length - 1];
+
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+          d += ' C ' + cp1x.toFixed(2) + ' ' + cp1y.toFixed(2) + ', ' +
+               cp2x.toFixed(2) + ' ' + cp2y.toFixed(2) + ', ' +
+               p2.x.toFixed(2) + ' ' + p2.y.toFixed(2);
+        }
+        return d;
+      }
+
+      function renderChart(monthList) {
+        chartSvg.innerHTML = '';
+
+        if (monthList.length === 0) {
+          chartEmptyState.hidden = false;
+          chartHoverReadout.textContent = 'No entries in ' + MONTH_NAMES[currentMonth];
+          return;
+        }
+        chartEmptyState.hidden = true;
+        chartHoverReadout.textContent = 'Hover chart to inspect daily hours';
+
+        const W = Math.max(300, chartSvg.clientWidth || 1000);
+        const H = Math.max(220, chartSvg.clientHeight || 280);
+        chartSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+        const padL = 38;
+        const padR = 16;
+        const padT = 16;
+        const padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        let maxVal = 8;
+        monthList.forEach(function (item) {
+          if (item.achieved > maxVal) maxVal = item.achieved;
+          if (item.target > maxVal) maxVal = item.target;
+        });
+        const yMax = Math.ceil(maxVal / 2) * 2; // clean even hour ceiling (e.g. 8, 10)
+
+        function xForDay(day) {
+          if (daysInMonth <= 1) return padL;
+          return padL + ((day - 1) / (daysInMonth - 1)) * plotW;
+        }
+
+        function yForHours(hrs) {
+          return padT + plotH - (hrs / yMax) * plotH;
+        }
+
+        const ns = 'http://www.w3.org/2000/svg';
+
+        // 1. Real graph-paper grid (0.5h horizontal & 0.5-day vertical hairlines)
+        const gridGroup = document.createElementNS(ns, 'g');
+        for (let step = 0; step <= yMax * 2; step += 1) {
+          const hrs = step * 0.5;
+          const y = yForHours(hrs);
+          const isLabelHour = step % 4 === 0; // 0h, 2h, 4h, 6h, 8h, 10h
+          const isWholeHour = step % 2 === 0;
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', padL);
+          line.setAttribute('y1', y.toFixed(1));
+          line.setAttribute('x2', W - padR);
+          line.setAttribute('y2', y.toFixed(1));
+          line.setAttribute('stroke', hrs === 0 ? '#D4D4D4' : (isLabelHour ? '#DFDFDF' : (isWholeHour ? '#EAEAEA' : '#F0F0F0')));
+          line.setAttribute('stroke-width', '1');
+          gridGroup.appendChild(line);
+
+          if (isLabelHour) {
+            const label = document.createElementNS(ns, 'text');
+            label.setAttribute('x', padL - 8);
+            label.setAttribute('y', (y + 4).toFixed(1));
+            label.setAttribute('text-anchor', 'end');
+            label.setAttribute('fill', '#737373');
+            label.setAttribute('font-size', '11');
+            label.setAttribute('font-family', 'Inter, sans-serif');
+            label.textContent = hrs + 'h';
+            gridGroup.appendChild(label);
+          }
+        }
+
+        const isCompact = W < 520;
+        const xTicks = isCompact
+          ? [1, 10, 20, daysInMonth]
+          : [1, 5, 10, 15, 20, 25, daysInMonth];
+
+        const vStep = isCompact ? 1 : 0.5;
+        for (let d = 1; d <= daysInMonth; d += vStep) {
+          const x = xForDay(d);
+          const isWholeDay = Math.abs(d - Math.round(d)) < 0.01;
+          const isTick = isWholeDay && xTicks.indexOf(Math.round(d)) !== -1;
+          const vLine = document.createElementNS(ns, 'line');
+          vLine.setAttribute('x1', x.toFixed(1));
+          vLine.setAttribute('y1', padT);
+          vLine.setAttribute('x2', x.toFixed(1));
+          vLine.setAttribute('y2', padT + plotH);
+          vLine.setAttribute('stroke', d === 1 ? '#D4D4D4' : (isTick ? '#DFDFDF' : (isWholeDay ? '#EAEAEA' : '#F0F0F0')));
+          vLine.setAttribute('stroke-width', '1');
+          gridGroup.appendChild(vLine);
+
+          if (isTick) {
+            const dayInt = Math.round(d);
+            const xLabel = document.createElementNS(ns, 'text');
+            xLabel.setAttribute('x', x.toFixed(1));
+            xLabel.setAttribute('y', H - 8);
+            xLabel.setAttribute('text-anchor', dayInt === 1 ? 'start' : (dayInt === daysInMonth ? 'end' : 'middle'));
+            xLabel.setAttribute('fill', '#737373');
+            xLabel.setAttribute('font-size', '11');
+            xLabel.setAttribute('font-family', 'Inter, sans-serif');
+            xLabel.textContent = SHORT_MONTHS[currentMonth] + ' ' + dayInt;
+            gridGroup.appendChild(xLabel);
+          }
+        }
+        chartSvg.appendChild(gridGroup);
+
+        // 2. Compute smooth points for Target and Achieved
+        const targetPts = monthList.map(function (item) {
+          return { x: xForDay(item.day), y: yForHours(item.target) };
+        });
+        const achievedPts = monthList.map(function (item) {
+          return {
+            x: xForDay(item.day),
+            y: yForHours(item.achieved),
+            met: item.achieved >= item.target
+          };
+        });
+
+        const targetPathD = buildSmoothPath(targetPts);
+        const achievedPathD = buildSmoothPath(achievedPts);
+
+        // 3. Defs: clip paths above and below the smooth target curve
+        const defs = document.createElementNS(ns, 'defs');
+        const firstT = targetPts[0];
+        const lastT = targetPts[targetPts.length - 1];
+
+        const clipAbove = document.createElementNS(ns, 'clipPath');
+        clipAbove.setAttribute('id', 'clip-above-target');
+        const abovePath = document.createElementNS(ns, 'path');
+        const aboveD =
+          'M ' + firstT.x.toFixed(2) + ' 0 ' +
+          'L ' + lastT.x.toFixed(2) + ' 0 ' +
+          'L ' + lastT.x.toFixed(2) + ' ' + lastT.y.toFixed(2) + ' ' +
+          buildSmoothPathReverse(targetPts) + ' Z';
+        abovePath.setAttribute('d', aboveD);
+        clipAbove.appendChild(abovePath);
+        defs.appendChild(clipAbove);
+
+        const clipBelow = document.createElementNS(ns, 'clipPath');
+        clipBelow.setAttribute('id', 'clip-below-target');
+        const belowPath = document.createElementNS(ns, 'path');
+        const belowD =
+          targetPathD + ' ' +
+          'L ' + lastT.x.toFixed(2) + ' ' + H + ' ' +
+          'L ' + firstT.x.toFixed(2) + ' ' + H + ' Z';
+        belowPath.setAttribute('d', belowD);
+        clipBelow.appendChild(belowPath);
+        defs.appendChild(clipBelow);
+
+        chartSvg.appendChild(defs);
+
+        // 4. Target line (neutral medium grey, smooth)
+        const targetLine = document.createElementNS(ns, 'path');
+        targetLine.setAttribute('d', targetPathD);
+        targetLine.setAttribute('fill', 'none');
+        targetLine.setAttribute('stroke', '#9CA3AF');
+        targetLine.setAttribute('stroke-width', '1.75');
+        targetLine.setAttribute('stroke-linecap', 'round');
+        targetLine.setAttribute('stroke-linejoin', 'round');
+        chartSvg.appendChild(targetLine);
+
+        // 5. Achieved line: green when >= target, red when < target
+        const achievedGreen = document.createElementNS(ns, 'path');
+        achievedGreen.setAttribute('d', achievedPathD);
+        achievedGreen.setAttribute('fill', 'none');
+        achievedGreen.setAttribute('stroke', '#15803D');
+        achievedGreen.setAttribute('stroke-width', '2.25');
+        achievedGreen.setAttribute('stroke-linecap', 'round');
+        achievedGreen.setAttribute('stroke-linejoin', 'round');
+        achievedGreen.setAttribute('clip-path', 'url(#clip-above-target)');
+        chartSvg.appendChild(achievedGreen);
+
+        const achievedRed = document.createElementNS(ns, 'path');
+        achievedRed.setAttribute('d', achievedPathD);
+        achievedRed.setAttribute('fill', 'none');
+        achievedRed.setAttribute('stroke', '#DC2626');
+        achievedRed.setAttribute('stroke-width', '2.25');
+        achievedRed.setAttribute('stroke-linecap', 'round');
+        achievedRed.setAttribute('stroke-linejoin', 'round');
+        achievedRed.setAttribute('clip-path', 'url(#clip-below-target)');
+        chartSvg.appendChild(achievedRed);
+
+        // 6. Subtle interactive hover crosshair (no dots on lines)
+        const hoverLine = document.createElementNS(ns, 'line');
+        hoverLine.setAttribute('y1', padT);
+        hoverLine.setAttribute('y2', padT + plotH);
+        hoverLine.setAttribute('stroke', '#D4D4D4');
+        hoverLine.setAttribute('stroke-width', '1');
+        hoverLine.setAttribute('visibility', 'hidden');
+        chartSvg.appendChild(hoverLine);
+
+        const overlay = document.createElementNS(ns, 'rect');
+        overlay.setAttribute('x', padL);
+        overlay.setAttribute('y', padT);
+        overlay.setAttribute('width', plotW);
+        overlay.setAttribute('height', plotH);
+        overlay.setAttribute('fill', 'transparent');
+        overlay.style.cursor = 'crosshair';
+
+        overlay.addEventListener('mousemove', function (e) {
+          const rect = chartSvg.getBoundingClientRect();
+          const relX = ((e.clientX - rect.left) / rect.width) * W;
+          let nearest = monthList[0];
+          let minDist = Infinity;
+          monthList.forEach(function (item) {
+            const dist = Math.abs(xForDay(item.day) - relX);
+            if (dist < minDist) {
+              minDist = dist;
+              nearest = item;
+            }
+          });
+          const nx = xForDay(nearest.day);
+          hoverLine.setAttribute('x1', nx.toFixed(1));
+          hoverLine.setAttribute('x2', nx.toFixed(1));
+          hoverLine.setAttribute('visibility', 'visible');
+
+          const met = nearest.achieved >= nearest.target;
+          chartHoverReadout.innerHTML =
+            '<span class="text-on-surface font-medium">' + formatShortDate(nearest.date) + '</span> · ' +
+            '<span class="' + (met ? 'text-achieved' : 'text-missed') + ' font-medium">' +
+            nearest.achieved.toFixed(2).replace(/\.00$/, '.0') + 'h</span>' +
+            ' vs ' + nearest.target.toFixed(2).replace(/\.00$/, '.0') + 'h target';
+        });
+
+        overlay.addEventListener('mouseleave', function () {
+          hoverLine.setAttribute('visibility', 'hidden');
+          chartHoverReadout.textContent = 'Hover chart to inspect daily hours';
+        });
+
+        chartSvg.appendChild(overlay);
+      }
+
+      function renderCalendar() {
+        calendarGrid.innerHTML = '';
+        calendarSummary.textContent = MONTH_NAMES[currentMonth] + ' ' + currentYear;
+
+        const firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        for (let i = 0; i < firstDayOfWeek; i++) {
+          const blank = document.createElement('div');
+          blank.className = 'min-h-16 sm:min-h-20 bg-surface-subtle';
+          calendarGrid.appendChild(blank);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateKey = formatDateKey(currentYear, currentMonth, day);
+          const entry = entries[dateKey];
+          const isSelected = dateKey === selectedDate;
+          const isToday = dateKey === TODAY_STR;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'min-h-16 sm:min-h-20 p-gutter-xs sm:p-gutter-sm flex flex-col justify-between items-stretch text-left transition-colors duration-state-change ease-state-change bg-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ' +
+            (isSelected ? 'ring-2 ring-inset ring-primary' : '');
+
+          const topRow = document.createElement('div');
+          topRow.className = 'w-full flex items-center justify-between gap-gutter-xs';
+
+          const dayNum = document.createElement('span');
+          if (isToday) {
+            dayNum.className =
+              'font-label text-label-sm tabular-nums inline-flex items-center justify-center w-5 h-5 rounded-full bg-primary text-on-primary font-semibold';
+          } else {
+            dayNum.className =
+              'font-label text-label-sm tabular-nums ' +
+              (entry ? 'text-on-surface font-medium' : 'text-on-surface-muted');
+          }
+          dayNum.textContent = day;
+          topRow.appendChild(dayNum);
+
+          if (entry) {
+            const met = Number(entry.achieved) >= Number(entry.target);
+            const dot = document.createElement('span');
+            dot.className = 'w-1.5 h-1.5 rounded-full shrink-0 ' + (met ? 'bg-achieved' : 'bg-missed');
+            dot.setAttribute('aria-label', met ? 'Target achieved' : 'Target missed');
+            topRow.appendChild(dot);
+          }
+
+          btn.appendChild(topRow);
+
+          if (entry) {
+            const achieved = Number(entry.achieved);
+            const target = Number(entry.target);
+            const met = achieved >= target;
+
+            const hoursLabel = document.createElement('span');
+            hoursLabel.className =
+              'font-body text-body-sm sm:text-body-md font-semibold tabular-nums ' +
+              (met ? 'text-achieved' : 'text-missed');
+            hoursLabel.textContent = achieved.toFixed(1) + 'h';
+            btn.appendChild(hoursLabel);
+          } else {
+            const spacer = document.createElement('span');
+            spacer.className = 'h-4';
+            spacer.setAttribute('aria-hidden', 'true');
+            btn.appendChild(spacer);
+          }
+
+          btn.addEventListener('click', function () {
+            selectDateForEntry(dateKey);
+          });
+
+          calendarGrid.appendChild(btn);
+        }
+
+        const totalCells = firstDayOfWeek + daysInMonth;
+        const trailingCells = (7 - (totalCells % 7)) % 7;
+        for (let i = 0; i < trailingCells; i++) {
+          const blank = document.createElement('div');
+          blank.className = 'min-h-16 sm:min-h-20 bg-surface-subtle';
+          calendarGrid.appendChild(blank);
+        }
+      }
+
+      function syncEntryForm(dateStr) {
+        entryDateInput.value = dateStr;
+        const existing = entries[dateStr];
+        if (existing) {
+          entryAchievedInput.value = existing.achieved;
+          entryTargetInput.value = existing.target;
+          entryModeBadge.textContent = 'Editing · ' + formatShortDate(dateStr);
+          entrySubmitLabel.textContent = 'Update Entry';
+          entryDeleteBtn.hidden = false;
+          const met = Number(existing.achieved) >= Number(existing.target);
+          entryTargetPreview.textContent = met ? 'Target achieved' : 'Target missed';
+          entryTargetPreview.className = 'font-label text-label-sm tabular-nums ' + (met ? 'text-achieved' : 'text-missed');
+          entryStatusMsg.textContent = 'Entry exists for this date. Saving updates it without duplicates.';
+        } else {
+          entryAchievedInput.value = '';
+          entryTargetInput.value = '6.0';
+          entryModeBadge.textContent = 'New entry';
+          entrySubmitLabel.textContent = 'Save Entry';
+          entryDeleteBtn.hidden = true;
+          entryTargetPreview.textContent = 'No entry';
+          entryTargetPreview.className = 'font-label text-label-sm text-on-surface-muted tabular-nums';
+          entryStatusMsg.textContent = 'Duplicate dates update the existing record automatically.';
+        }
+      }
+
+      function selectDateForEntry(dateStr) {
+        selectedDate = dateStr;
+        syncEntryForm(dateStr);
+        renderCalendar();
+      }
+
+      function renderAll(withTransition) {
+        monthLabelEl.textContent = MONTH_NAMES[currentMonth] + ' ' + currentYear;
+        const monthList = getMonthEntries(currentYear, currentMonth);
+        updateStats(monthList);
+        renderCalendar();
+
+        if (withTransition) {
+          chartWrapper.style.opacity = '0.25';
+          setTimeout(function () {
+            renderChart(monthList);
+            chartWrapper.style.opacity = '1';
+          }, 120);
+        } else {
+          renderChart(monthList);
+        }
+      }
+
+      // Event Listeners
+      prevMonthBtn.addEventListener('click', function () {
+        if (currentMonth === 0) {
+          currentMonth = 11;
+          currentYear -= 1;
+        } else {
+          currentMonth -= 1;
+        }
+        renderAll(true);
+      });
+
+      nextMonthBtn.addEventListener('click', function () {
+        if (currentMonth === 11) {
+          currentMonth = 0;
+          currentYear += 1;
+        } else {
+          currentMonth += 1;
+        }
+        renderAll(true);
+      });
+
+      headerAddBtn.addEventListener('click', function () {
+        const defaultDate = formatDateKey(currentYear, currentMonth, currentMonth === 11 && currentYear === 2026 ? 26 : 1);
+        selectDateForEntry(defaultDate);
+        entryAchievedInput.focus();
+      });
+
+      entryDateInput.addEventListener('change', function () {
+        if (!entryDateInput.value) return;
+        selectedDate = entryDateInput.value;
+        const parts = selectedDate.split('-');
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        if (!isNaN(y) && !isNaN(m) && (y !== currentYear || m !== currentMonth)) {
+          currentYear = y;
+          currentMonth = m;
+          renderAll(true);
+        } else {
+          renderCalendar();
+        }
+        syncEntryForm(selectedDate);
+      });
+
+      entryForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const dateVal = entryDateInput.value;
+        const achievedVal = parseFloat(entryAchievedInput.value);
+        const targetVal = parseFloat(entryTargetInput.value);
+
+        if (!dateVal || isNaN(achievedVal) || achievedVal < 0 || achievedVal > 24 || isNaN(targetVal) || targetVal <= 0 || targetVal > 24) {
+          entryStatusMsg.textContent = 'Please enter a valid date and hours between 0 and 24.';
+          return;
+        }
+
+        const existed = Boolean(entries[dateVal]);
+        entries[dateVal] = {
+          achieved: Math.round(achievedVal * 100) / 100,
+          target: Math.round(targetVal * 100) / 100
+        };
+        saveEntries(entries);
+
+        const parts = dateVal.split('-');
+        currentYear = parseInt(parts[0], 10);
+        currentMonth = parseInt(parts[1], 10) - 1;
+        selectedDate = dateVal;
+
+        renderAll(false);
+        syncEntryForm(dateVal);
+        entryStatusMsg.textContent = existed
+          ? 'Updated study entry for ' + formatShortDate(dateVal) + '.'
+          : 'Saved new study entry for ' + formatShortDate(dateVal) + '.';
+      });
+
+      entryDeleteBtn.addEventListener('click', function () {
+        const dateVal = entryDateInput.value;
+        if (dateVal && entries[dateVal]) {
+          delete entries[dateVal];
+          saveEntries(entries);
+          renderAll(false);
+          syncEntryForm(dateVal);
+          entryStatusMsg.textContent = 'Removed study entry for ' + formatShortDate(dateVal) + '.';
+        }
+      });
+
+      // Initial render
+      syncEntryForm(selectedDate);
+      renderAll(false);
+    })();
+  </script>
+
+
+</body></html>
